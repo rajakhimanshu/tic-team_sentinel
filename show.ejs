@@ -1,0 +1,240 @@
+
+<% layout("layouts/boilerplate") %>
+<%
+  const lang = locals.lang || "hi";
+
+  const t = {
+    en: {
+      details: "Details",
+      ownedBy: "Owned By",
+      price: "Price",
+      location: "Location",
+      country: "Country",
+      description: "Description",
+      leaveReview: "Leave a Review",
+      rating: "Rating",
+      comment: "Comment",
+      submit: "Submit",
+      allReviews: "All Reviews",
+      unknown: "Unknown",
+      notSpecified: "Not specified",
+      noDescription: "No description available",
+      priceNA: "Price not available",
+      perMonth: "/ month"
+    },
+    hi: {
+      details: "विवरण",
+      ownedBy: "मालिक",
+      price: "कीमत",
+      location: "स्थान",
+      country: "देश",
+      description: "विवरण",
+      leaveReview: "समीक्षा लिखें",
+      rating: "रेटिंग",
+      comment: "टिप्पणी",
+      submit: "सबमिट",
+      allReviews: "सभी समीक्षाएं",
+      unknown: "अज्ञात",
+      notSpecified: "निर्दिष्ट नहीं",
+      noDescription: "कोई विवरण उपलब्ध नहीं",
+      priceNA: "कीमत उपलब्ध नहीं",
+      perMonth: "/ महीना"
+    },
+    mr: {
+  details: "तपशील",
+  ownedBy: "मालक",
+  price: "किंमत",
+  location: "स्थान",
+  country: "देश",
+  description: "वर्णन",
+  leaveReview: "पुनरावलोकन लिहा",
+  rating: "रेटिंग",
+  comment: "टिप्पणी",
+  submit: "सबमिट करा",
+  allReviews: "सर्व पुनरावलोकने",
+  unknown: "अज्ञात",
+  notSpecified: "निर्दिष्ट नाही",
+  noDescription: "वर्णन उपलब्ध नाही",
+  priceNA: "किंमत उपलब्ध नाही",
+  perMonth: "/ महिना"
+},
+te: {
+  details: "వివరాలు",
+  ownedBy: "యజమాని",
+  price: "ధర",
+  location: "స్థానం",
+  country: "దేశం",
+  description: "వివరణ",
+  leaveReview: "సమీక్ష ఇవ్వండి",
+  rating: "రేటింగ్",
+  comment: "వ్యాఖ్య",
+  submit: "సమర్పించండి",
+  allReviews: "అన్ని సమీక్షలు",
+  unknown: "తెలియదు",
+  notSpecified: "నిర్దిష్టం కాదు",
+  noDescription: "వివరణ అందుబాటులో లేదు",
+  priceNA: "ధర అందుబాటులో లేదు",
+  perMonth: "/ నెల"
+}
+  };
+%>
+<head>
+  <!-- Mapbox CSS -->
+  <link
+    href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css"
+    rel="stylesheet"
+  />
+</head>
+<style>
+.image-size {
+  width: 100%;
+  height: 400px;
+  object-fit: cover;
+  display: block;
+  margin-bottom: 20px;
+  border-radius: 10px;
+}
+
+/* Adjusted heading to work with the column layout */
+.heading {
+  
+  margin-bottom: 20px;
+}
+</style>
+
+<body>
+<br>
+<div class="container">
+  <div class="row">
+    
+    <div class="col-md-4">
+  <div class="card-body p-0" style="font-size: 1.1rem; line-height: 1.6; border: 1px solid black; padding :1px 1px 1px 1px">
+    
+    <h3 class="mb-4" style="font-weight: 600; margin-top:20px;"><%= t[lang].details %></h3>
+    
+    <div class="info-block mb-3 p-3 rounded" 
+         style="background-color: #f9f9f9; border: 1px solid #000000; width: 100%;">
+      <div style="font-weight: 700; color: #000;"><%= t[lang].ownedBy %> :</div>
+      <div style="margin-left: 15px; margin-top: 5px; color: #444;">
+        <%= listing?.owner?.username || 'Unknown' %>
+      </div>
+    </div>
+
+    <% 
+      const minPrice = listing?.price_min != null ? Number(listing.price_min) : null;
+      const maxPrice = listing?.price_max != null ? Number(listing.price_max) : null;
+    %>
+    <div class="info-block mb-3 p-3 rounded" 
+         style="background-color: #fff8dc; border: 1px solid #000000; width: 100%;">
+      <div style="font-weight: 700; color: #000;"><%= t[lang].price %> :</div>
+      <div style="margin-left: 15px; margin-top: 5px; color: #444;">
+        <% if(minPrice != null && maxPrice != null){ %>
+          ₹<%= minPrice.toLocaleString("en-IN") %> – ₹<%= maxPrice.toLocaleString("en-IN") %> / month
+        <% } else if(minPrice != null){ %>
+          ₹<%= minPrice.toLocaleString("en-IN") %> / month
+        <% } else { %>
+          Price not available
+        <% } %>
+      </div>
+    </div>
+
+    <div class="info-block mb-3 p-3 rounded" 
+         style="background-color: #e6ffe6; border: 1px solid #000000; width: 100%;">
+      <div style="font-weight: 700; color: #000;"><%= t[lang].location %> :</div>
+      <div style="margin-left: 15px; margin-top: 5px; color: #444;">
+        <%= listing?.location || 'Not specified' %>
+      </div>
+    </div>
+
+    <div class="info-block mb-3 p-3 rounded" 
+         style="background-color: #ffe6f2; border: 1px solid #000000; width: 100%;">
+      <div style="font-weight: 700; color: #000;"> <%= t[lang].country %> : </div>
+      <div style="margin-left: 15px; margin-top: 5px; color: #444;">
+        <%= listing?.country || 'Not specified' %>
+      </div>
+    </div>
+
+    <% if(currUser && currUser._id.equals(listing?.owner?._id)) { %>
+      <div class="d-flex gap-2 mt-4">
+        <a href="/listings/<%= listing._id %>/edit" class="btn btn-success flex-fill text-center">Edit</a>
+        <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE" class="flex-fill">
+          <button class="btn btn-danger w-100">Delete</button>
+        </form>
+      </div>
+    <% } %>
+
+  </div>
+</div>
+
+    <div class="col-md-8 heading">
+      <h3 class="heading"><%= listing?.title || 'Listing Title' %></h3>
+      
+      <div class="card listing-card border-0">
+        <img src="<%= listing?.image?.url || '/images/default-listing.jpg' %>" class="card-img-top show-image image-size">
+        
+        <div class="card-body p-0">
+  <div class="info-block mb-3 p-4 rounded" 
+       style="background-color: #f8fbff; border: 1px solid #000000; box-shadow: 2px 2px 5px rgba(0,0,0,0.05);">
+    
+    <h5 class="border-bottom pb-2 mb-3" style="color: #333;">
+      <strong><%= t[lang].description %></strong>
+    </h5>
+    
+    <p class="card-text" style="line-height: 1.8; color: #444; white-space: pre-line;">
+      <%= listing?.description || 'No description available' %>
+    </p>
+    
+  </div>
+</div>
+      </div>
+
+      <hr>
+
+      <% if(currUser) { %>
+        <h4><%= t[lang].leaveReview %> : </h4><br>
+        <form method="POST" action="/listings/<%= listing._id %>/reviews" novalidate class="needs-validation">
+          <div>
+            <label for="customRange1" class="form-label"><h4> <%= t[lang].rating %> :  </h4></label>
+            <fieldset class="starability-slot">
+              <legend> </legend>
+              <input type="radio" id="first-rate1" name="review[rating]" value="1" />
+              <label for="first-rate1" title="Terrible">1 star</label>
+              <input type="radio" id="first-rate2" name="review[rating]" value="2" />
+              <label for="first-rate2" title="Not good">2 stars</label>
+              <input type="radio" id="first-rate3" name="review[rating]" value="3" />
+              <label for="first-rate3" title="Average">3 stars</label>
+              <input type="radio" id="first-rate4" name="review[rating]" value="4" />
+              <label for="first-rate4" title="Very good">4 stars</label>
+              <input type="radio" id="first-rate5" name="review[rating]" value="5" />
+              <label for="first-rate5" title="Amazing">5 stars</label>
+            </fieldset>
+          </div>
+
+          <div class="mb-3 mt-3">
+            <label for="comment" class="form-label"><h4> <%= t[lang].comment %> : </h4></label>
+            <textarea class="form-control" name="review[comment]" id="comment" cols="30" rows="10" required></textarea>
+            <div class="invalid-feedback"> Please enter the comment </div>
+          </div><br>
+          <button class="btn btn-primary"> <%= t[lang].submit %> </button>
+        </form>
+      <% } %>
+
+      <hr>
+
+      <h4> All Reviews : </h4>
+      <div class="row">
+        <% for(review of listing?.reviews || []) { %>
+          <div class="card col-5 ms-3 mb-3">
+            <div class="card-body"></div>
+            <h5 class="card-title"><%= review?.author?.username || 'Anonymous' %></h5>
+            <p class="starability-result class-text" data-rating=<%= review?.rating || 0 %>></p>
+            <p class="card-text"><%= review?.comment || '' %></p>
+
+            <form class="mb-3" method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
+              <button class="btn btn-danger"> Delete </button>
+            </form>
+          </div>
+        <% } %>
+      </div>
+
+    </div> </div> </div> </body>
