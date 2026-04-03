@@ -1,0 +1,4 @@
+read this , exclude in github/
+ml/.env
+__pycache__/
+*.pyc
