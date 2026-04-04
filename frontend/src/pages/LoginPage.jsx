@@ -44,10 +44,10 @@ const LoginPage = () => {
             if (data.success) {
                 setOtpSent(true);
             } else {
-                setError(`${t('otpSent')} ${t('error')}: ${data.error}`);
+                setError(data.error || 'OTP भेजने में समस्या आई। फिर से प्रयास करें।');
             }
         } catch (err) {
-            setError(t('error'));
+            setError('सर्वर से संपर्क नहीं हो पाया। Backend चालू है? (localhost:5000)');
         } finally {
             setLoading(false);
         }
@@ -80,10 +80,10 @@ const LoginPage = () => {
                 setUser(prev => ({ ...prev, phone, role, language: lang, name: data.user?.name || "Verified User" }));
                 navigate(role === 'user' ? '/home' : '/employer/dashboard');
             } else {
-                setError(t('error'));
+                setError('OTP गलत है। सही कोड डालें।');
             }
         } catch (err) {
-            setError(t('error'));
+            setError('सर्वर से संपर्क नहीं हो पाया। Backend चालू है? (localhost:5000)');
         } finally {
             setLoading(false);
         }
@@ -140,7 +140,7 @@ const LoginPage = () => {
                 {!otpSent ? (
                     <form onSubmit={handleSendOtp}>
                         <div style={{ display: 'flex', alignItems: 'center', border: '2px solid #e0e0e0', borderRadius: '16px', padding: '8px 16px', overflow: 'hidden', focusWithin: { borderColor: role === 'user' ? '#7a1520' : '#0066cc' } }}>
-                            <span style={{ fontSize: '18px', fontWeight: 'bold', color: '#333', paddingRight: '12px', borderRight: '1px solid #e0e0e0' }}>🇮🇳 +91</span>
+                            <span style={{ fontSize: '18px', fontWeight: 'bold', color: '#333', paddingRight: '12px', borderRight: '1px solid #e0e0e0', flexShrink: 0, whiteSpace: 'nowrap' }}>🇮🇳 +91</span>
                             <input 
                                 type="tel"
                                 value={phone}
@@ -189,13 +189,20 @@ const LoginPage = () => {
                 </div>
 
                 {/* DEV BYPASS */}
-                {process.env.NODE_ENV === 'development' && (
-                    <div style={{ marginTop: '40px', paddingTop: '20px', borderTop: '2px dashed #eee', textAlign: 'center' }}>
-                        <button type="button" onClick={() => { setPhone('9999999999'); handleVerifyOtp({preventDefault:()=>{}}); }} style={{ background: 'none', border: '1px dashed #7a1520', color: '#7a1520', padding: '12px 24px', borderRadius: '12px', fontSize: '14px', fontWeight: 'bold', cursor: 'pointer', opacity: 0.8 }}>
+                <div style={{ marginTop: '40px', paddingTop: '20px', borderTop: '2px dashed #eee', textAlign: 'center' }}>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                // Direct bypass — don't rely on async setPhone state
+                                const bypassPhone = '9999999999';
+                                setUser(prev => ({ ...prev, phone: bypassPhone, role, language: lang, name: 'Worker Demo' }));
+                                navigate(role === 'user' ? '/home' : '/employer/dashboard');
+                            }}
+                            style={{ background: 'none', border: '1px dashed #7a1520', color: '#7a1520', padding: '12px 24px', borderRadius: '12px', fontSize: '14px', fontWeight: 'bold', cursor: 'pointer', opacity: 0.8 }}
+                        >
                             🛠️ Dev Bypass Login
                         </button>
                     </div>
-                )}
             </div>
         </div>
     );

@@ -127,6 +127,7 @@ export const translations = {
     worker: "Worker",
     employer: "Employer",
     sendingOtp: "Sending OTP...",
+    signupTitle: "Sign Up",
 
     // Common Buttons
     save: "Save",
@@ -268,6 +269,7 @@ export const translations = {
     worker: "श्रमिक",
     employer: "नियोक्ता",
     sendingOtp: "ओटीपी भेजा जा रहा है...",
+    signupTitle: "खाता बनाएं",
 
     // Common Buttons
     save: "सहेजें",
@@ -409,6 +411,7 @@ export const translations = {
     worker: "कामगार",
     employer: "मालक",
     sendingOtp: "ओटीपी पाठवत आहे...",
+    signupTitle: "खाते तयार करा",
 
     // Common Buttons
     save: "जतन करा",
@@ -550,6 +553,7 @@ export const translations = {
     worker: "కార్మికుడు",
     employer: "యజమాని",
     sendingOtp: "OTP పంపుతున్నాము...",
+    signupTitle: "ఖాతాను సృష్టించండి",
 
     // Common Buttons
     save: "సేవ్ చేయండి",
@@ -691,6 +695,7 @@ export const translations = {
     worker: "કામદાર",
     employer: "માલિક",
     sendingOtp: "OTP મોકલાઈ રહ્યો છે...",
+    signupTitle: "ખાતું બનાવો",
 
     // Common Buttons
     save: "સાચવો",

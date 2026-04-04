@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const [jobs, setJobs] = useState([]);
+  const [sosLogs, setSosLogs] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -16,11 +17,20 @@ const AdminDashboard = () => {
     const fetchData = async () => {
       try {
         const ML_URL = import.meta.env.VITE_ML_URL || 'http://localhost:8000';
-        const resJobs = await fetch(`${ML_URL}/jobs`);
+        const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
+        const [resJobs, resSos] = await Promise.all([
+          fetch(`${ML_URL}/jobs`),
+          fetch(`${API_URL}/api/sos_logs`)
+        ]);
+
         const dataJobs = await resJobs.json();
         setJobs(dataJobs || []);
+
+        const dataSos = await resSos.json();
+        if (dataSos.success) setSosLogs(dataSos.logs || []);
       } catch (error) {
-        console.error("Error fetching jobs for admin", error);
+        console.error("Error fetching data for admin", error);
       } finally {
         setLoading(false);
       }
@@ -54,6 +64,14 @@ const AdminDashboard = () => {
         <>
           {/* STATS CARDS */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px', marginBottom: '32px' }}>
+            <div style={{ backgroundColor: 'white', padding: '20px', borderRadius: '16px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+              <button 
+                onClick={() => navigate('/sos/voice')}
+                style={{ width: '100%', padding: '12px', borderRadius: '12px', backgroundColor: '#7a1520', color: 'white', border: 'none', fontWeight: 'bold', cursor: 'pointer' }}
+              >
+                🎙️ Start Live Audio Monitoring
+              </button>
+            </div>
             <div style={{ backgroundColor: 'white', padding: '20px', borderRadius: '16px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
               <h3 style={{ margin: '0 0 8px 0', color: '#666', fontSize: '13px' }}>Total Users</h3>
               <p style={{ margin: 0, fontSize: '28px', fontWeight: 'bold', color: '#333' }}>1,247</p>
@@ -68,11 +86,51 @@ const AdminDashboard = () => {
             </div>
             <div style={{ backgroundColor: 'white', padding: '20px', borderRadius: '16px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
               <h3 style={{ margin: '0 0 8px 0', color: '#dc3545', fontSize: '13px' }}>SOS Alerts</h3>
-              <p style={{ margin: 0, fontSize: '28px', fontWeight: 'bold', color: '#dc3545' }}>3</p>
+              <p style={{ margin: 0, fontSize: '28px', fontWeight: 'bold', color: '#dc3545' }}>{sosLogs.length}</p>
             </div>
             <div style={{ backgroundColor: 'white', padding: '20px', borderRadius: '16px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', gridColumn: 'span 2' }}>
               <h3 style={{ margin: '0 0 8px 0', color: '#666', fontSize: '13px' }}>Unique Employers</h3>
               <p style={{ margin: 0, fontSize: '28px', fontWeight: 'bold', color: '#333' }}>{uniqueEmployers}</p>
+            </div>
+          </div>
+
+          {/* RECENT SOS ALERTS */}
+          <div style={{ backgroundColor: 'white', borderRadius: '16px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', overflow: 'hidden', marginBottom: '32px' }}>
+            <h2 style={{ padding: '20px', margin: 0, borderBottom: '1px solid #eee', fontSize: '18px', color: '#dc3545' }}>⚠️ Live SOS Alerts</h2>
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                <thead>
+                  <tr style={{ backgroundColor: '#fff5f5', color: '#dc3545' }}>
+                    <th style={{ padding: '12px 16px', fontWeight: 'bold', fontSize: '13px' }}>User</th>
+                    <th style={{ padding: '12px 16px', fontWeight: 'bold', fontSize: '13px' }}>Location</th>
+                    <th style={{ padding: '12px 16px', fontWeight: 'bold', fontSize: '13px' }}>Time</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sosLogs.length > 0 ? sosLogs.map((log, idx) => (
+                    <tr key={log._id || idx} style={{ borderBottom: '1px solid #eee' }}>
+                      <td style={{ padding: '12px 16px', fontSize: '13px', color: '#333', fontWeight: 'bold' }}>
+                        <div>{log.name}</div>
+                        <div style={{ fontSize: '11px', color: '#666' }}>{log.userPhone}</div>
+                      </td>
+                      <td style={{ padding: '12px 16px', fontSize: '13px', color: '#666' }}>
+                        {log.lat ? (
+                          <a href={`https://www.google.com/maps?q=${log.lat},${log.lng}`} target="_blank" rel="noreferrer" style={{ color: '#0066cc', textDecoration: 'none' }}>
+                            📍 View on Map
+                          </a>
+                        ) : 'No GPS'}
+                      </td>
+                      <td style={{ padding: '12px 16px', fontSize: '12px', color: '#999' }}>
+                        {new Date(log.timestamp).toLocaleString()}
+                      </td>
+                    </tr>
+                  )) : (
+                    <tr>
+                      <td colSpan="3" style={{ padding: '20px', textAlign: 'center', color: '#999', fontSize: '14px' }}>No SOS alerts recorded.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
             </div>
           </div>
 

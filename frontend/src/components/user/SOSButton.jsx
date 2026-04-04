@@ -1,9 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { useUser } from '../../context/UserContext';
-import { triggerSOS } from '../../utils/api';
+import { EmployerAuthContext } from '../../context/EmployerAuthContext';
 
 const SOSButton = () => {
   const { user } = useUser();
+  const { employer } = useContext(EmployerAuthContext);
+  
+  // Determine active identity
+  const activeUser = user?.phone ? user : (employer?.phone ? { ...employer, name: employer.companyName || employer.name } : null);
+
   const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -19,21 +24,28 @@ const SOSButton = () => {
   }, [success, countdown]);
 
   const handleSOSConfirm = async () => {
+    if (!activeUser) {
+      alert("Please login to use SOS");
+      setShowConfirm(false);
+      return;
+    }
+
     setLoading(true);
     setOffline(false);
     
-    // 1. Get GPS (to be logged/sent later)
+    // 1. Get GPS
     navigator.geolocation.getCurrentPosition(
       async (position) => {
         try {
-          // 2. Trigger the Real Voice Call via Node Backend
           const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
           const response = await fetch(`${API_URL}/api/sos_alert`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              userPhone: user?.phone || 'Unknown',
-              name: user?.name || 'Sunita Devi'
+              userPhone: activeUser.phone,
+              name: activeUser.name || 'User',
+              lat: position.coords.latitude,
+              lng: position.coords.longitude
             }),
           });
 
@@ -51,14 +63,29 @@ const SOSButton = () => {
           setLoading(false);
         }
       },
-      (err) => {
-        console.error('GPS Error:', err);
-        // Still try to call even if GPS fails
-        setOffline(true);
+      async (err) => {
+        // Fallback if GPS fails
+        try {
+          const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+          await fetch(`${API_URL}/api/sos_alert`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              userPhone: activeUser.phone,
+              name: activeUser.name || 'User'
+            }),
+          });
+          setSuccess(true);
+          setShowConfirm(false);
+        } catch (e) {
+          setOffline(true);
+        }
         setLoading(false);
       }
     );
   };
+
+  if (!activeUser) return null; // Don't show if not logged in
 
   if (success) {
     return (
@@ -112,8 +139,16 @@ const SOSButton = () => {
                 disabled={loading}
                 style={{ width: '100%', padding: '18px', backgroundColor: '#dc3545', color: 'white', border: 'none', borderRadius: '16px', fontWeight: 'bold', fontSize: '16px' }}
               >
-                {loading ? "Help call हो रही है..." : "हाँ, मदद चाहिए"}
+                {loading ? "Help call हो रही है..." : "हाँ, मदद चाहिए (Trigger Call)"}
               </button>
+              
+              <button 
+                onClick={() => { setShowConfirm(false); navigate('/sos/voice'); }}
+                style={{ width: '100%', padding: '18px', backgroundColor: 'white', color: '#7a1520', border: '2px solid #7a1520', borderRadius: '16px', fontWeight: 'bold', fontSize: '16px', cursor: 'pointer' }}
+              >
+                🎙️ आवाज़ साथी (Live Audio SOS)
+              </button>
+
               <button 
                 onClick={() => { setShowConfirm(false); setOffline(false); }}
                 style={{ width: '100%', padding: '16px', backgroundColor: '#eee', color: '#666', border: 'none', borderRadius: '16px', fontWeight: 'bold' }}

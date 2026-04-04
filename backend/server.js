@@ -2,10 +2,46 @@ const express = require('express');
 const cors = require('cors');
 const twilio = require('twilio');
 const { MongoClient } = require('mongodb');
+const http = require('http');
+const { Server } = require('socket.io');
 require('dotenv').config();
 
 const app = express();
+const server = http.createServer(app);
+const io = new Server(server, {
+  cors: { origin: "*", methods: ["GET", "POST"] }
+});
 const port = process.env.PORT || 5000;
+
+// Socket logic for Voice/SOS connection
+let connections = {};
+io.on("connection", (socket) => {
+  console.log("User connected to Voice Socket:", socket.id);
+  
+  socket.on("join-call", (path) => {
+    if (!connections[path]) connections[path] = [];
+    connections[path].push(socket.id);
+    for (let id of connections[path]) {
+      io.to(id).emit("user-joined", socket.id, connections[path]);
+    }
+  });
+
+  socket.on("signal", (toId, message) => {
+    io.to(toId).emit("signal", socket.id, message);
+  });
+
+  socket.on("disconnect", () => {
+    for (let path in connections) {
+      let index = connections[path].indexOf(socket.id);
+      if (index !== -1) {
+        connections[path].splice(index, 1);
+        for (let id of connections[path]) {
+          io.to(id).emit("user-left", socket.id);
+        }
+      }
+    }
+  });
+});
 
 // Middleware
 app.use(cors());
@@ -60,7 +96,17 @@ app.post('/api/verify-otp', async (req, res) => {
   }
 });
 
-// --- SOS ENDPOINT ---
+// --- SOS ENDPOINTS ---
+app.get('/api/sos_logs', async (req, res) => {
+  try {
+    if (!sosLogsCollection) return res.status(503).json({ success: false, error: 'DB not connected' });
+    const logs = await sosLogsCollection.find({}).sort({ timestamp: -1 }).limit(50).toArray();
+    res.json({ success: true, logs });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 app.post('/api/sos_alert', async (req, res) => {
   console.log('SOS hit', req.body);
   const { userPhone, name } = req.body;
@@ -102,4 +148,4 @@ app.post('/api/sos_alert', async (req, res) => {
   res.json({ success: true, sid: callSid });
 });
 
-app.listen(port, () => console.log(`🚀 Backend Port ${port}`));
+server.listen(port, () => console.log(`🚀 Backend Port ${port}`));
