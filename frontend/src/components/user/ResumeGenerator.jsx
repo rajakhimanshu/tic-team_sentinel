@@ -1,23 +1,19 @@
 import React, { useState } from 'react';
-import { useUser } from '../../context/UserContext';
-import { TRANSLATIONS, MOCK_RESUME } from '../../data/mockData';
-import { generateResume } from '../../utils/api';
+import { useLanguage } from '../../hooks/useLanguage';
+import * as api from '../../utils/api';
 
 const ResumeGenerator = ({ user }) => {
   const [loading, setLoading] = useState(false);
   const [resumeText, setResumeText] = useState(null);
   const [error, setError] = useState(false);
   const [langSelection, setLangSelection] = useState(user?.language || 'hi');
-  const lang = user?.language || 'hi';
-  const t = (key) => TRANSLATIONS[key][lang];
+  const { t } = useLanguage();
 
   const handleGenerate = async () => {
     setLoading(true);
     setError(false);
     try {
-      // 3. Call ML Service
-      // TODO: also save generated resume to backend POST /api/user/resume
-      const data = await generateResume({
+      const data = await api.generateResume({
         name: user?.name || "Sunita Devi",
         phone: user?.phone || "9876543210",
         skills: user?.skills || ["Silai"],
@@ -63,10 +59,10 @@ const ResumeGenerator = ({ user }) => {
       backgroundColor: '#fdf7f0', borderRadius: '24px', padding: '24px', border: '1px solid #7a1520', 
       boxShadow: '0 10px 30px rgba(0,0,0,0.05)', textAlign: 'center' 
     }}>
-      <h3 style={{ color: '#7a1520', fontFamily: '"Playfair Display", serif', marginBottom: '8px' }}>✨ AI Resume Banao</h3>
+      <h3 style={{ color: '#7a1520', fontFamily: '"Playfair Display", serif', marginBottom: '8px' }}>✨ {t('resumeBanao')}</h3>
       
       <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', marginBottom: '24px', fontSize: '14px' }}>
-        <label><input type="radio" checked={langSelection === 'hi'} onChange={() => setLangSelection('hi')} style={{ accentColor: '#7a1520' }} /> हिंदी में</label>
+        <label><input type="radio" checked={langSelection === 'hi'} onChange={() => setLangSelection('hi')} style={{ accentColor: '#7a1520' }} /> {t('inHindi') || 'हिंदी में'}</label>
         <label><input type="radio" checked={langSelection === 'en'} onChange={() => setLangSelection('en')} style={{ accentColor: '#7a1520' }} /> English में</label>
       </div>
 
@@ -81,9 +77,9 @@ const ResumeGenerator = ({ user }) => {
         {loading ? (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
             <div className="spinner" style={{ width: '16px', height: '16px', border: '2px solid white', borderTop: '2px solid transparent', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
-            AI resume बना रहा है... (5-10 सेकंड)
+            {t('generating') || 'AI resume बना रहा है... (5-10 सेकंड)'}
           </div>
-        ) : "Resume Generate Karo"}
+        ) : t('resumeBanao') || "Resume Generate Karo"}
       </button>
 
 
@@ -92,7 +88,7 @@ const ResumeGenerator = ({ user }) => {
           backgroundColor: '#FAFAFA', borderRadius: '10px', border: '1.5px solid #D4A0A0',
           marginTop: '24px', padding: '16px', textAlign: 'center', animation: 'pulse 1.5s infinite'
         }}>
-          <p style={{ color: '#8B1A1A', fontWeight: '600', margin: 0 }}>आपका resume बन रहा है... ✨</p>
+          <p style={{ color: '#8B1A1A', fontWeight: '600', margin: 0 }}>{t('resumeBeingGenerated') || 'आपका resume बन रहा है... ✨'}</p>
         </div>
       )}
 
@@ -102,7 +98,7 @@ const ResumeGenerator = ({ user }) => {
           marginTop: '24px', padding: '16px', textAlign: 'center'
         }}>
           <p style={{ color: '#8B1A1A', fontWeight: '600', margin: 0 }}>
-            हम अभी आपका resume नहीं बना पाए। कृपया दोबारा कोशिश करें।
+            {t('resumeError') || 'हम अभी आपका resume नहीं बना पाए। कृपया दोबारा कोशिश करें।'}
           </p>
         </div>
       )}
@@ -123,7 +119,7 @@ const ResumeGenerator = ({ user }) => {
               onClick={() => { navigator.clipboard.writeText(resumeText); alert("Copied to clipboard!"); }}
               style={{ flex: 1, padding: '14px', background: 'transparent', color: '#8B1A1A', border: '1px solid #8B1A1A', borderRadius: '10px', fontWeight: '600', fontSize: '14px' }}
             >
-              📋 Copy करो
+              📋 {t('copy') || 'Copy करो'}
             </button>
             <button 
               onClick={handleDownload}

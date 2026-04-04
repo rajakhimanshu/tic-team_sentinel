@@ -14,7 +14,7 @@ const Schemes = () => {
   // Logic: Filter by user's skills
   // TODO: GET /api/schemes?skills=... from backend
   const userSkills = user?.skills?.map(s => s.toLowerCase()) || [];
-  const matchedSchemes = MOCK_SCHEMES.filter(s => s.skills.some(skill => userSkills.includes(skill)));
+  const matchedSchemes = MOCK_SCHEMES.filter(s => s.eligibleSkills.some(skill => userSkills.includes(skill)));
   
   const displaySchemes = matchedSchemes.length > 0 ? matchedSchemes : MOCK_SCHEMES;
 
@@ -40,12 +40,12 @@ const Schemes = () => {
         {displaySchemes.map((scheme) => (
           <div key={scheme.id} style={{ backgroundColor: 'white', borderRadius: '24px', padding: '24px', boxShadow: '0 10px 30px rgba(0,0,0,0.05)', border: '1px solid #eee' }}>
             <h3 style={{ margin: '0 0 4px 0', fontSize: '18px', color: '#7a1520' }}>{scheme.name}</h3>
-            <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: '#999', fontWeight: 'bold' }}>{scheme.dept}</p>
+            <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: '#999', fontWeight: 'bold' }}>{scheme.ministry}</p>
             
             <p style={{ margin: '0 0 16px 0', fontSize: '14px', color: '#444', lineHeight: '1.4' }}>{scheme.benefit}</p>
             
             <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '16px' }}>
-              {scheme.skills.map(s => <SkillBadge key={s} skillId={s} />)}
+              {scheme.eligibleSkills.map(s => <SkillBadge key={s} skillId={s} />)}
             </div>
 
             {expandedId === scheme.id && (

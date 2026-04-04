@@ -11,7 +11,11 @@ const Onboarding = () => {
   const [locData, setLocData] = useState({ lat: null, lng: null, city: '' });
   const [selectedSkills, setSelectedSkills] = useState([]);
   
-  const t = (key) => TRANSLATIONS[key][lang];
+  // Safe translation function with fallback to Hindi then Key
+  const t = (key) => {
+    if (!TRANSLATIONS[key]) return key;
+    return TRANSLATIONS[key][lang] || TRANSLATIONS[key]['hi'] || key;
+  };
 
   const handleLangSelect = (selected) => {
     setLang(selected);
@@ -51,7 +55,7 @@ const Onboarding = () => {
     setSelectedSkills(prev => prev.includes(id) ? prev.filter(s => s !== id) : [...prev, id]);
   };
 
-  const handleFinish = () => {
+  const handleFinish = async () => {
     if (selectedSkills.length === 0) return;
     
     const finalUser = {
@@ -60,11 +64,34 @@ const Onboarding = () => {
       lat: locData.lat,
       lng: locData.lng,
       city: locData.city,
+      area: locData.city || 'Bhopal',
       skills: selectedSkills,
       name: user?.name || "Sunita Devi"
     };
     
     login(finalUser);
+
+    try {
+      const ML_URL = import.meta.env.VITE_ML_URL || 'http://localhost:8000';
+      await fetch(`${ML_URL}/user/profile`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: finalUser.name || '',
+          phone: finalUser.phone,
+          skills: selectedSkills,
+          area: locData.city || 'Bhopal',
+          language: lang || 'hi',
+          lat: locData.lat || 23.2599,
+          lng: locData.lng || 77.4126,
+          experience: '',
+        })
+      });
+      console.log('✅ Profile saved to MongoDB after onboarding');
+    } catch (e) {
+      console.log('Profile save (non-critical):', e);
+    }
+
     navigate('/home');
   };
 
@@ -121,10 +148,10 @@ const Onboarding = () => {
         {step === 3 && (
           <div>
             <h2 style={{ color: '#7a1520', fontFamily: '"Playfair Display", serif', marginBottom: '8px', textAlign: 'center' }}>{t('whatWork')}</h2>
-            <p style={{ color: '#666', fontSize: '14px', textAlign: 'center', marginBottom: '24px' }}>Select skills you have</p>
+            <p style={{ color: '#666', fontSize: '14px', textAlign: 'center', marginBottom: '24px' }}>{t('selectSkills') || 'Select skills you have'}</p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px', marginBottom: '32px' }}>
               {SKILLS_CONFIG.map(skill => (
-                <button key={skill.id} onClick={() => toggleSkill(skill.id)} style={{ backgroundColor: selectedSkills.includes(skill.id) ? skill.color : 'white', color: selectedSkills.includes(skill.id) ? 'white' : '#333', border: `1px solid ${selectedSkills.includes(skill.id) ? 'transparent' : '#eee'}`, padding: '16px 8px', borderRadius: '16px', fontSize: '14px', fontWeight: 'bold', cursor: 'pointer' }}>{skill[lang]}</button>
+                <button key={skill.id} onClick={() => toggleSkill(skill.id)} style={{ backgroundColor: selectedSkills.includes(skill.id) ? skill.color : 'white', color: selectedSkills.includes(skill.id) ? 'white' : '#333', border: `1px solid ${selectedSkills.includes(skill.id) ? 'transparent' : '#eee'}`, padding: '16px 8px', borderRadius: '16px', fontSize: '14px', fontWeight: 'bold', cursor: 'pointer' }}>{skill[lang] || skill['hi'] || skill['en'] || skill.id}</button>
               ))}
             </div>
             <button onClick={handleFinish} disabled={selectedSkills.length === 0} style={{ width: '100%', padding: '16px', backgroundColor: selectedSkills.length > 0 ? '#7a1520' : '#ccc', color: 'white', border: 'none', borderRadius: '16px', fontWeight: 'bold' }}>{t('createProfile')}</button>

@@ -8,6 +8,8 @@ const Profile = () => {
   const { user, setUser } = useUser();
   const [isEditing, setIsEditing] = useState(false);
   const [editedName, setEditedName] = useState(user?.name || "Sunita Devi");
+  const [isEditingSkills, setIsEditingSkills] = useState(false);
+  const [editedSkills, setEditedSkills] = useState(user?.skills?.join(', ') || "");
   const [showResume, setShowResume] = useState(false);
   
   const lang = user?.language || 'hi';
@@ -27,10 +29,64 @@ const Profile = () => {
     return parts[0][0].toUpperCase();
   };
 
-  const handleSave = () => {
-    // TODO: PUT /api/user/profile 
-    setUser({ ...user, name: editedName });
-    setIsEditing(false);
+  const handleSave = async () => {
+    const updatedUser = { 
+      ...user, 
+      name: editedName,
+      skills: user?.skills || [],
+      area: user?.area || user?.city || 'Bhopal, MP',
+      language: user?.language || 'hindi',
+      lat: user?.lat || 23.25,
+      lng: user?.lng || 77.41,
+      phone: user?.phone || '9999999999'
+    };
+    
+    try {
+      const ML_URL = import.meta.env.VITE_ML_URL || 'http://localhost:8000';
+      const response = await fetch(`${ML_URL}/user/profile`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedUser),
+      });
+      if (response.ok) {
+        setUser(updatedUser);
+        setIsEditing(false);
+        alert("Profile updated!");
+      }
+    } catch (err) {
+      alert("Error reaching server.");
+    }
+  };
+
+  const handleSaveSkills = async () => {
+    const newSkillsArray = editedSkills.split(',').map(s => s.trim()).filter(s => s);
+    const updatedUser = { 
+      ...user, 
+      skills: newSkillsArray,
+      area: user?.area || user?.city || 'Bhopal, MP',
+      language: user?.language || 'hindi',
+      lat: user?.lat || 23.25,
+      lng: user?.lng || 77.41,
+      phone: user?.phone || '9999999999',
+      name: user?.name || 'Sunita Devi'
+    };
+    
+    try {
+      const ML_URL = import.meta.env.VITE_ML_URL || 'http://localhost:8000';
+      const response = await fetch(`${ML_URL}/user/profile`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedUser),
+      });
+
+      if (response.ok) {
+        setUser(updatedUser);
+        setIsEditingSkills(false);
+        alert("Skills updated successfully!"); 
+      }
+    } catch (err) {
+      alert("Error reaching server.");
+    }
   };
 
   return (
@@ -91,8 +147,33 @@ const Profile = () => {
         </div>
 
         {/* Skills */}
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center', marginBottom: '32px' }}>
-          {user?.skills?.map(s => <SkillBadge key={s} skillId={s} />)}
+        <div style={{ marginBottom: '32px' }}>
+          {isEditingSkills ? (
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              <input 
+                value={editedSkills} 
+                onChange={(e) => setEditedSkills(e.target.value)} 
+                placeholder="Comma separated skills (e.g. Silai, Cooking)"
+                style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #ddd', marginBottom: '8px', fontSize: '14px', textAlign: 'center' }}
+              />
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button onClick={handleSaveSkills} style={{ padding: '8px 16px', background: '#28a745', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}>Save</button>
+                <button onClick={() => setIsEditingSkills(false)} style={{ padding: '8px 16px', background: 'transparent', color: '#666', border: '1px solid #ddd', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}>Cancel</button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center', marginBottom: '8px' }}>
+                {user?.skills?.map(s => <SkillBadge key={s} skillId={s} />)}
+              </div>
+              <button 
+                onClick={() => setIsEditingSkills(true)} 
+                style={{ background: 'none', border: 'none', color: '#8B1A1A', fontSize: '13px', textDecoration: 'underline', cursor: 'pointer', fontWeight: 'bold' }}
+              >
+                Edit Skills
+              </button>
+            </>
+          )}
         </div>
 
         {/* Actions */}

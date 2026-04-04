@@ -5,7 +5,7 @@ import { TRANSLATIONS } from '../../data/mockData';
 
 const DEV_BYPASS_PHONES = ['9999999999'];
 const DEV_OTP_CODE = '123456';
-const BACKEND_URL = 'http://localhost:5000';
+const BACKEND_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 const OTPVerify = () => {
   const { user, setUser, login } = useUser();
@@ -50,7 +50,17 @@ const OTPVerify = () => {
       // ✅ DEV BYPASS
       if (DEV_BYPASS_PHONES.includes(user?.phone)) {
         if (otpValue === DEV_OTP_CODE) {
-          login({ ...user, name: user?.name || "Sunita Devi" });
+          const userData = { ...user, uid: user?.phone || 'demo_uid', phone: user?.phone, name: user?.name || '' };
+          login(userData);
+          // Save to MongoDB
+          try {
+            const ML_URL = import.meta.env.VITE_ML_URL || 'http://localhost:8000';
+            await fetch(`${ML_URL}/user/profile`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name: userData.name || '', phone: userData.phone, skills: userData.skills || [], area: userData.area || '', experience: '', language: userData.language || 'hi', lat: userData.lat || 23.2599, lng: userData.lng || 77.4126 })
+            });
+          } catch (e) { console.log('Profile save (non-critical):', e); }
           navigate('/onboarding');
         } else {
           setError('गलत OTP है।');
@@ -68,9 +78,17 @@ const OTPVerify = () => {
 
       const data = await response.json();
       if (data.success) {
-        // Assume returns success if code is correct.
-        // For production, you could check if the user is new or returning here.
-        login({ ...user, name: user?.name || "Sunita Devi" });
+        const userData = { ...user, uid: user?.phone || 'demo_uid', phone: user?.phone, name: user?.name || '' };
+        login(userData);
+        // Save to MongoDB (non-critical)
+        try {
+          const ML_URL = import.meta.env.VITE_ML_URL || 'http://localhost:8000';
+          await fetch(`${ML_URL}/user/profile`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: userData.name || '', phone: userData.phone, skills: userData.skills || [], area: userData.area || '', experience: '', language: userData.language || 'hi', lat: userData.lat || 23.2599, lng: userData.lng || 77.4126 })
+          });
+        } catch (e) { console.log('Profile save (non-critical):', e); }
         navigate('/onboarding');
       } else {
         setError(data.error || 'गलत OTP है। दोबारा कोशिश करें।');

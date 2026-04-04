@@ -1,117 +1,147 @@
-import React, { useState, useCallback } from 'react'
-import '../styles/lang.scss'
-import langBg from '../assets/lang.png'
+import React, { useState, useCallback, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { pageVariants } from '../animations/variants';
+import { useLanguage } from '../hooks/useLanguage';
+import { useUser } from '../context/UserContext';
+import '../styles/lang.scss';
+import langBg from '../assets/lang.png';
 
 const LANGUAGES = [
-  { id: 'hi', native: 'हिन्दी', english: 'Hindi', num: '01' },
-  { id: 'en', native: 'English', english: 'English', num: '02' },
-  { id: 'mr', native: 'मराठी', english: 'Marathi', num: '03' },
-  { id: 'te', native: 'తెలుగు', english: 'Telugu', num: '04' },
+  { id: 'en', native: 'English', english: 'English', num: '🇬🇧' },
+  { id: 'hi', native: 'हिन्दी', english: 'Hindi', num: '🇮🇳' },
+  { id: 'mr', native: 'मराठी', english: 'Marathi', num: '🇮🇳' },
+  { id: 'te', native: 'తెలుగు', english: 'Telugu', num: '🇮🇳' },
 ]
 
-// 🔹 Reusable Card Component
-const LanguageCard = ({ lang, isSelected, onSelect, delay }) => {
+const LanguageCard = ({ lang, isSelected, onSelect, index }) => {
+  const handleClick = () => onSelect(lang.id);
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault()
-      onSelect(lang.id)
+      e.preventDefault();
+      onSelect(lang.id);
     }
-  }
+  };
+
+  const containerVariants = {
+    hidden: { opacity: 0, y: 15 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.4, delay: index * 0.08, ease: 'easeOut' } }
+  };
 
   return (
-    <div
+    <motion.div
+      variants={containerVariants}
       className={`lang-card lang-${lang.id} ${isSelected ? 'selected' : ''}`}
-      style={{ '--delay': delay }}
-      onClick={() => onSelect(lang.id)}
+      onClick={handleClick}
       onKeyDown={handleKeyDown}
-      role="radio"
-      aria-checked={isSelected}
+      role="button"
+      aria-pressed={isSelected}
       tabIndex={0}
+      whileTap={{ scale: 0.97 }}
+      style={{
+        borderRadius: '16px',
+        backgroundColor: isSelected ? 'white' : 'rgba(255,255,255,0.65)',
+        border: isSelected ? '3px solid #7a1520' : '2px solid rgba(255, 255, 255, 0.5)'
+      }}
     >
       <span className="tile-shine" />
-
-      <div className={`tile-check ${isSelected ? 'tile-check--active' : ''}`}>
+      <motion.div
+        className={`tile-check ${isSelected ? 'tile-check--active' : ''}`}
+        animate={isSelected ? { scale: 1 } : { scale: 0 }}
+        transition={{ duration: 0.25 }}
+        style={{ backgroundColor: '#7a1520' }}
+      >
         ✓
-      </div>
-
+      </motion.div>
       <div className="lang-text-container">
-        <span className="native-name">{lang.native}</span>
+        <motion.span className="native-name" animate={isSelected ? { color: '#7a1520' } : { color: '#1a1a1a' }} transition={{ duration: 0.2 }}>
+          {lang.native}
+        </motion.span>
         <span className="english-name">{lang.english}</span>
       </div>
-
-      <span className="tile-num">{lang.num}</span>
-    </div>
-  )
-}
+      <motion.span className="tile-num" animate={isSelected ? { opacity: 0.15 } : { opacity: 0.08 }} transition={{ duration: 0.3 }}>
+        {lang.num}
+      </motion.span>
+    </motion.div>
+  );
+};
 
 const Language = () => {
-  const [selected, setSelected] = useState(null)
+  const { language, changeLanguage, t } = useLanguage();
+  const { setUser } = useUser();
+  const [selected, setSelected] = useState(language);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    setSelected(language);
+  }, [language]);
 
   const handleSelect = useCallback((id) => {
-    setSelected(prev => (prev === id ? null : id))
-  }, [])
+    setSelected(id);
+    changeLanguage(id);
+  }, [changeLanguage]);
 
-  const selectedLang = LANGUAGES.find(l => l.id === selected)
+  const selectedLang = LANGUAGES.find(l => l.id === selected);
+
+  const handleContinue = () => {
+    if (!selected) return;
+    setUser(prev => ({ ...prev, language: selected }));
+    navigate('/login');
+  };
+
+  const MotionMain = motion.main;
 
   return (
-    <div className="language-page">
+    <MotionMain className="language-page" variants={pageVariants} initial="initial" animate="animate" exit="exit" style={{ backgroundColor: '#f2e8da' }}>
       <div className="bg-orb orb-1" />
       <div className="bg-orb orb-2" />
       <div className="bg-orb orb-3" />
 
-      <div className="language-card">
-
-        {/* Hero */}
-        <div className="hero">
-          <img src={langBg} alt="Language banner" className="hero-img" />
+      <motion.div className="language-card" initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.4 }} style={{ borderRadius: '24px', boxShadow: '0 10px 30px rgba(0,0,0,0.08)' }}>
+        <motion.div className="hero" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, delay: 0.1 }}>
+          <motion.img src={langBg} alt="Language" className="hero-img" />
           <div className="hero-overlay" />
+          <motion.div className="hero-badge" initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2 }}>
+            <span className="badge-pulse" style={{ backgroundColor: '#7a1520' }} />
+            <span>{LANGUAGES.length} {t('languagesAvailable')}</span>
+          </motion.div>
+        </motion.div>
 
-          <div className="hero-badge">
-            <span className="badge-pulse" />
-            <span>{LANGUAGES.length} Languages</span>
-          </div>
-        </div>
-
-        {/* Body */}
-        <div className="card-body">
-          <div className="heading-row">
-            <h1 className="heading-hi">अपनी भाषा चुनें</h1>
-            <span className="heading-en">Choose your language</span>
-          </div>
-
-          <div className="heading-rule" />
-
-          <div className="card-grid" role="radiogroup">
-            {LANGUAGES.map((lang, i) => (
-              <LanguageCard
-                key={lang.id}
-                lang={lang}
-                isSelected={selected === lang.id}
-                onSelect={handleSelect}
-                delay={`${i * 0.07 + 0.1}s`}
-              />
+        <div className="card-body" style={{ backgroundColor: 'white' }}>
+          <motion.div className="card-grid" role="presentation">
+            {LANGUAGES.map((lang, index) => (
+              <LanguageCard key={lang.id} lang={lang} isSelected={selected === lang.id} onSelect={handleSelect} index={index} />
             ))}
-          </div>
+          </motion.div>
         </div>
 
-        {/* Footer */}
-        <div className="controls">
+        <div className="controls" style={{ backgroundColor: 'white' }}>
           <div className="controls-meta">
-            <p className="hint-text">
-              {selectedLang
-                ? `${selectedLang.english} selected`
-                : 'Select a language to continue'}
-            </p>
+            <motion.p className="hint-text" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3, delay: 0.3 }} style={{ borderLeft: '3px solid #7a1520' }}>
+              {selectedLang ? `${selectedLang.english} ${t('selected')}` : t('selectLanguageToStart')}
+            </motion.p>
           </div>
 
-          <button className="next" disabled={!selected}>
-            Continue →
-          </button>
+          <motion.button
+            className="next"
+            disabled={!selected}
+            onClick={handleContinue}
+            whileTap={selected ? { scale: 0.97 } : {}}
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.4 }}
+            style={{
+              backgroundColor: selected ? '#7a1520' : '#ccc',
+              color: 'white', borderRadius: '16px', fontWeight: 'bold', padding: '14px 20px', border: 'none',
+              width: '100%', cursor: selected ? 'pointer' : 'not-allowed'
+            }}
+          >
+            {t('continue')}
+          </motion.button>
         </div>
+      </motion.div>
+    </MotionMain>
+  );
+};
 
-      </div>
-    </div>
-  )
-}
-
-export default Language
+export default Language;

@@ -27,7 +27,8 @@ const SOSButton = () => {
       async (position) => {
         try {
           // 2. Trigger the Real Voice Call via Node Backend
-          const response = await fetch('http://localhost:5000/api/sos-alert', {
+          const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+          const response = await fetch(`${API_URL}/api/sos_alert`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({

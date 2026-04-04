@@ -10,7 +10,7 @@ const BottomNav = () => {
 
   const navItems = [
     { id: 'home', label: '🏠 होम', labelEn: '🏠 Home', path: '/home' },
-    { id: 'jobs', label: '💼 जॉब्स', labelEn: '💼 Jobs', path: '/home' },
+    { id: 'jobs', label: '💼 जॉब्स', labelEn: '💼 Jobs', path: '/jobs' },
     { id: 'profile', label: '👤 प्रोफाइल', labelEn: '👤 Profile', path: '/profile' },
     { id: 'applied', label: '📋 एप्लाइड', labelEn: '📋 Applied', path: '/applications' },
     { id: 'learn', label: '📚 सीखें', labelEn: '📚 Learn', path: '/tutorials' }

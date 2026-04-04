@@ -87,7 +87,7 @@ const ApplicationTracker = () => {
                onClick={() => navigate('/home')}
                style={{ padding: '16px 32px', backgroundColor: '#7a1520', color: 'white', border: 'none', borderRadius: '16px', fontWeight: 'bold', cursor: 'pointer' }}
             >
-              Naukri Dhundo
+              {t('findJobs') || 'Naukri Dhundo'}
             </button>
           </div>
         )}

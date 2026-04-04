@@ -3,7 +3,7 @@ import React from 'react';
 const MatchBadge = ({ score, reason }) => {
   const getMatchColor = (s) => {
     if (s >= 70) return '#28a745'; // green
-    if (s >= 50) return '#f39c12'; // orange
+    if (s >= 40) return '#f1c40f'; // yellow
     return '#dc3545'; // red
   };
 

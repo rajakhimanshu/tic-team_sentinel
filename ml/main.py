@@ -137,6 +137,14 @@ def update_user_profile(profile: UserProfile):
     db_manager.upsert_user(profile.dict())
     return {"status": "success"}
 
+@app.post("/jobs", tags=["Atlas"])
+async def create_job(request: Request):
+    job_data = await request.json()
+    job_data["postedDate"] = datetime.datetime.utcnow().strftime("%Y-%m-%d")
+    job_data["status"] = "active"
+    db_manager.add_job(job_data)
+    return {"status": "success", "message": "Job added"}
+
 @app.post("/apply", tags=["Atlas"])
 def apply_to_job(data: ApplyInput):
     app_data = data.dict()
@@ -148,6 +156,35 @@ def apply_to_job(data: ApplyInput):
 @app.get("/applications/{phone}", tags=["Atlas"])
 def get_user_applications(phone: str):
     return db_manager.get_applications_by_user(phone)
+
+@app.get("/applications/job/{job_id}", tags=["Atlas"])
+def get_job_applications(job_id: str):
+    return db_manager.get_applications_by_job(job_id)
+
+@app.get("/admin/stats", tags=["Admin"])
+def get_admin_stats():
+    try:
+        if db_manager.db is None:
+            return {"error": "DB not connected"}
+        today_str = datetime.datetime.utcnow().strftime("%Y-%m-%d")
+        total_jobs = db_manager.db.jobs.count_documents({})
+        active_jobs = db_manager.db.jobs.count_documents({"status": "active"})
+        total_users = db_manager.db.users.count_documents({})
+        total_applications = db_manager.db.applications.count_documents({})
+        sos_today = db_manager.db.sos_logs.count_documents({
+            "timestamp": {"$gte": today_str}
+        })
+        unique_employers = len(db_manager.db.jobs.distinct("employerPhone"))
+        return {
+            "total_jobs": total_jobs,
+            "active_jobs": active_jobs,
+            "total_users": total_users,
+            "total_applications": total_applications,
+            "sos_today": sos_today,
+            "unique_employers": unique_employers
+        }
+    except Exception as e:
+        return {"error": str(e)}
 
 if __name__ == "__main__":
     import uvicorn

@@ -1,61 +1,22 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useUser } from '../../context/UserContext';
-import { TRANSLATIONS } from '../../data/mockData';
+import { useLanguage } from '../../hooks/useLanguage';
 import * as api from '../../utils/api';
 import JobCard from '../../components/user/JobCard';
-import NotificationManager from '../../components/user/NotificationManager';
 
 const Home = () => {
   const { user } = useUser();
-  const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState('all'); // all, verified, skill
-  const [jobs, setJobs] = useState([]);
-
+  const navigate = useNavigate();
+  const [featuredJobs, setFeaturedJobs] = useState([]);
+  const { t } = useLanguage();
+  
   const lang = user?.language || 'hi';
-  const t = (key) => TRANSLATIONS[key][lang];
-
-  NotificationManager({ lang });
 
   useEffect(() => {
-    const fetchJobs = async () => {
-      try {
-        const data = await api.getJobs();
-        setJobs(data);
-      } catch (err) {
-        console.error("Job fetch failed", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchJobs();
+    // Just fetch 2 jobs for the dashboard
+    api.getJobs().then(data => setFeaturedJobs(data.slice(0, 2))).catch(e => console.error(e));
   }, []);
-
-  const handleApply = async (job, method) => {
-    try {
-      await api.applyToJob({
-        userPhone: user.phone,
-        jobId: job.id,
-        jobTitle: job.title,
-        company: job.company,
-        method: method
-      });
-      alert(lang === 'hi' ? "सफलतापूर्वक Apply किया गया!" : "Applied Successfully!");
-    } catch (err) {
-      alert("Application failed. Try again.");
-    }
-  };
-
-  const handleRefresh = () => {
-    setLoading(true);
-    setJobs([...jobs].sort(() => Math.random() - 0.5));
-    setTimeout(() => setLoading(false), 800);
-  };
-
-  const filteredJobs = jobs.filter(job => {
-    if (filter === 'verified') return job.isVerified;
-    if (filter === 'skill') return job.skills.some(s => user?.skills?.includes(s.toLowerCase()));
-    return true;
-  });
 
   return (
     <div style={{
@@ -63,50 +24,94 @@ const Home = () => {
       backgroundColor: '#f2e8da',
       padding: '24px',
       fontFamily: '"DM Sans", sans-serif',
-      paddingBottom: '80px'
+      paddingBottom: '80px' // for bottom nav spacer
     }}>
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-        <div>
-          <h2 style={{ color: '#8B1A1A', fontFamily: '"Playfair Display", serif', margin: 0, fontSize: '22px', fontWeight: '700' }}>{t('greeting')}, {user?.name.split(' ')[0]}! 👋</h2>
-          <p style={{ color: '#666', fontSize: '13px', margin: '4px 0', whiteSpace: 'nowrap' }}><span style={{marginRight: '4px'}}>📍</span>{user?.city || "Bhopal, MP"}</p>
+      {/* Header Profile Summary */}
+      <div style={{ 
+        display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '24px', 
+        backgroundColor: 'white', padding: '16px', borderRadius: '20px',
+        boxShadow: '0 4px 12px rgba(0,0,0,0.05)'
+      }}>
+        <div style={{
+          width: '56px', height: '56px', borderRadius: '50%', backgroundColor: '#8B1A1A', 
+          color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', 
+          fontSize: '24px', fontWeight: 'bold'
+        }}>
+          {user?.name?.[0]?.toUpperCase() || 'S'}
         </div>
-        <button onClick={handleRefresh} style={{ background: '#fceee5', border: '1px solid #8B1A1A', color: '#8B1A1A', borderRadius: '50%', width: '36px', height: '36px', cursor: 'pointer', fontSize: '18px' }}>🔄</button>
+        <div>
+          <h2 style={{ margin: '0 0 4px 0', fontSize: '20px', color: '#8B1A1A', fontFamily: '"Playfair Display", serif' }}>
+            {t('greeting')}, {user?.name?.split(' ')[0] || 'User'}
+          </h2>
+          <p style={{ margin: 0, fontSize: '13px', color: '#666', fontWeight: 'bold' }}>
+            {user?.skills?.length > 0 ? t('skilled') : t('beginner')}
+          </p>
+        </div>
       </div>
 
-      {/* Filter Bar */}
-      <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '16px', marginBottom: '16px' }}>
-        <button onClick={() => setFilter('all')} style={{ padding: '8px 18px', borderRadius: '20px', backgroundColor: filter === 'all' ? '#8B1A1A' : 'white', color: filter === 'all' ? 'white' : '#666', border: filter === 'all' ? 'none' : '1px solid #ddd', fontWeight: 'bold' }}>{t('all')}</button>
-        <button onClick={() => setFilter('verified')} style={{ padding: '8px 18px', borderRadius: '20px', backgroundColor: filter === 'verified' ? '#8B1A1A' : 'white', color: filter === 'verified' ? 'white' : '#666', border: filter === 'verified' ? 'none' : '1px solid #ddd', fontWeight: 'bold' }}>{t('verified')}</button>
-        <button onClick={() => setFilter('skill')} style={{ padding: '8px 18px', borderRadius: '20px', backgroundColor: filter === 'skill' ? '#8B1A1A' : 'white', color: filter === 'skill' ? 'white' : '#666', border: filter === 'skill' ? 'none' : '1px solid #ddd', fontWeight: 'bold' }}>{t('skillMatch')}</button>
-      </div>
-
-      {/* Jobs List */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-        {loading ? (
-          /* Skeleton Loader */
-          [1,2,3].map(i => (
-            <div key={i} style={{ height: '190px', borderRadius: '16px', marginBottom: '0', background: 'linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%)', backgroundSize: '200% 100%', animation: 'shimmer 1.5s infinite' }} />
-          ))
-        ) : filteredJobs.length > 0 ? (
-          filteredJobs.map(job => (
-            <JobCard key={job.id} job={job} />
-          ))
-        ) : (
-          <div style={{ textAlign: 'center', marginTop: '40px' }}>
-            <div style={{ fontSize: '64px' }}>🏜️</div>
-            <h3 style={{ color: '#7a1520' }}>{t('noJobs')}</h3>
-            <button onClick={() => setFilter('all')} style={{ background: 'none', border: 'none', color: '#7a1520', textDecoration: 'underline', fontWeight: 'bold' }}>See all jobs</button>
+      {/* Hero Banner */}
+      <div 
+        onClick={() => navigate('/jobs')}
+        style={{
+          background: 'linear-gradient(135deg, #8B1A1A 0%, #5a1111 100%)',
+          borderRadius: '20px', padding: '24px', color: 'white',
+          marginBottom: '24px', cursor: 'pointer', boxShadow: '0 8px 16px rgba(139,26,26,0.2)',
+          position: 'relative', overflow: 'hidden'
+        }}
+      >
+        <div style={{ position: 'relative', zIndex: 1 }}>
+          <h3 style={{ margin: '0 0 8px 0', fontSize: '24px' }}>{t('findNewJobs') || 'Find New Jobs!'}</h3>
+          <p style={{ margin: '0 0 16px 0', fontSize: '14px', opacity: 0.9 }}>
+            {t('verifiedJobsAvailable') || 'Verified jobs available in your city.'}
+          </p>
+          <div style={{ display: 'inline-block', backgroundColor: 'white', color: '#8B1A1A', padding: '8px 16px', borderRadius: '12px', fontWeight: 'bold', fontSize: '14px' }}>
+            {t('clickHere') || 'Click Here 👉'}
           </div>
-        )}
+        </div>
+        {/* Simple decorative circle */}
+        <div style={{ position: 'absolute', right: '-20px', top: '-20px', width: '120px', height: '120px', background: 'rgba(255,255,255,0.1)', borderRadius: '50%' }}></div>
       </div>
 
-      <style>{`
-        @keyframes shimmer {
-          0% { background-position: -200% 0; }
-          100% { background-position: 200% 0; }
-        }
-      `}</style>
+      {/* Quick Access Menu */}
+      <h3 style={{ margin: '0 0 16px 0', color: '#333', fontSize: '18px' }}>{t('quickServices') || 'Quick Services'}</h3>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '32px' }}>
+        
+        <button onClick={() => navigate('/schemes')} style={{ backgroundColor: 'white', border: '1px solid #ddd', padding: '16px', borderRadius: '16px', textAlign: 'center', boxShadow: '0 2px 8px rgba(0,0,0,0.03)', cursor: 'pointer' }}>
+          <div style={{ fontSize: '32px', marginBottom: '8px' }}>🏛️</div>
+          <div style={{ color: '#8B1A1A', fontWeight: 'bold', fontSize: '14px' }}>{t('schemesTitle')}</div>
+        </button>
+
+        <button onClick={() => navigate('/tutorials')} style={{ backgroundColor: 'white', border: '1px solid #ddd', padding: '16px', borderRadius: '16px', textAlign: 'center', boxShadow: '0 2px 8px rgba(0,0,0,0.03)', cursor: 'pointer' }}>
+          <div style={{ fontSize: '32px', marginBottom: '8px' }}>📚</div>
+          <div style={{ color: '#8B1A1A', fontWeight: 'bold', fontSize: '14px' }}>{t('learnGrow')}</div>
+        </button>
+
+        <button onClick={() => navigate('/applications')} style={{ backgroundColor: 'white', border: '1px solid #ddd', padding: '16px', borderRadius: '16px', textAlign: 'center', boxShadow: '0 2px 8px rgba(0,0,0,0.03)', cursor: 'pointer' }}>
+          <div style={{ fontSize: '32px', marginBottom: '8px' }}>📋</div>
+          <div style={{ color: '#8B1A1A', fontWeight: 'bold', fontSize: '14px' }}>{t('myApps')}</div>
+        </button>
+
+        <button onClick={() => navigate('/profile')} style={{ backgroundColor: 'white', border: '1px solid #ddd', padding: '16px', borderRadius: '16px', textAlign: 'center', boxShadow: '0 2px 8px rgba(0,0,0,0.03)', cursor: 'pointer' }}>
+          <div style={{ fontSize: '32px', marginBottom: '8px' }}>👤</div>
+          <div style={{ color: '#8B1A1A', fontWeight: 'bold', fontSize: '14px' }}>{t('profile')}</div>
+        </button>
+
+      </div>
+
+      {/* Featured Jobs */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+        <h3 style={{ margin: 0, color: '#333', fontSize: '18px' }}>{t('recentJobs') || 'Recent Jobs'}</h3>
+        <button onClick={() => navigate('/jobs')} style={{ background: 'none', border: 'none', color: '#8B1A1A', fontWeight: 'bold', cursor: 'pointer', fontSize: '14px', textDecoration: 'underline' }}>
+          {t('seeAll') || 'See All'}
+        </button>
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        {featuredJobs.map(job => (
+          <JobCard key={job.id} job={job} />
+        ))}
+      </div>
+
     </div>
   );
 };

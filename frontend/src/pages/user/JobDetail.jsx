@@ -10,8 +10,12 @@ const JobDetail = () => {
   const { id } = useParams();
   const { user, applyToJob } = useUser();
   const navigate = useNavigate();
-  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
   const lang = user?.language || 'hi';
+
+  React.useEffect(() => {
+    return () => window.speechSynthesis.cancel();
+  }, []);
   const t = (key) => TRANSLATIONS[key][lang];
 
   const [job, setJob] = useState(null);
@@ -61,18 +65,25 @@ const JobDetail = () => {
     }
   };
 
-  const handleListen = () => {
-    if (isSpeaking) {
-      window.speechSynthesis.cancel();
-      setIsSpeaking(false);
-      return;
+  const handleSpeak = () => {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel(); // stop any ongoing speech
+      
+      const text = lang === 'hi'
+        ? `${job.title} की नौकरी। ${job.company} में। पगार ${job.pay || job.salary} रुपये प्रतिदिन। जगह: ${job.location}। काम: ${job.description}। ज़रूरी skills: ${job.skills?.join(', ')}।`
+        : `Job: ${job.title} at ${job.company}. Pay: ${job.pay || job.salary} rupees per day. Location: ${job.location}. Work: ${job.description}. Skills needed: ${job.skills?.join(', ')}.`;
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+      utterance.rate = 0.85;
+      utterance.pitch = 1;
+      
+      // Show speaking state
+      utterance.onstart = () => setSpeaking(true);
+      utterance.onend = () => setSpeaking(false);
+      
+      window.speechSynthesis.speak(utterance);
     }
-    const text = `${job.title}. ${job.company}. ${lang === 'hi' ? job.descriptionHi : job.description}`;
-    const speech = new SpeechSynthesisUtterance(text);
-    speech.lang = lang === 'hi' ? 'hi-IN' : 'en-US';
-    speech.onend = () => setIsSpeaking(false);
-    setIsSpeaking(true);
-    window.speechSynthesis.speak(speech);
   };
 
   return (
@@ -96,7 +107,23 @@ const JobDetail = () => {
           <span style={{ fontSize: '14px', color: '#666', fontWeight: 'bold' }}>{job.company}</span>
           {job.isVerified && <span style={{ backgroundColor: '#28a745', color: 'white', borderRadius: '50%', width: '16px', height: '16px', fontSize: '11px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>✓</span>}
         </div>
-        <h1 style={{ color: '#7a1520', fontFamily: '"Playfair Display", serif', fontSize: '32px', margin: '0 0 16px 0' }}>{lang === 'hi' ? job.titleHi : job.title}</h1>
+        
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px', gap: '16px' }}>
+          <h1 style={{ color: '#7a1520', fontFamily: '"Playfair Display", serif', fontSize: '32px', margin: 0 }}>
+            {lang === 'en' && job.titleEn ? job.titleEn : job.title}
+          </h1>
+          <button onClick={speaking ? () => { window.speechSynthesis.cancel(); setSpeaking(false); } : handleSpeak}
+            style={{
+              display: 'flex', alignItems: 'center', gap: '8px',
+              padding: '10px 16px',
+              backgroundColor: speaking ? '#dc3545' : '#7a1520',
+              color: 'white', border: 'none', borderRadius: '12px',
+              fontSize: '13px', fontWeight: 'bold', cursor: 'pointer',
+              whiteSpace: 'nowrap'
+            }}>
+            {speaking ? '⏹ STOP' : '🔊 LISTEN'}
+          </button>
+        </div>
 
         <TrustBar score={job.trustScore} />
         <div style={{ fontSize: '12px', color: '#666', marginTop: '4px', fontWeight: 'bold' }}>
@@ -110,15 +137,15 @@ const JobDetail = () => {
 
         {/* Specs */}
         <div style={{ backgroundColor: '#fdf7f0', border: '1px solid #ddd', borderRadius: '16px', padding: '16px', marginBottom: '24px', fontSize: '14px', borderLeft: '4px solid #7a1520' }}>
-          <div style={{ marginBottom: '8px' }}>💰 <strong>₹{job.salary}/{t('day')}</strong></div>
-          <div style={{ marginBottom: '8px' }}>⏰ <strong>{job.hours} {t('hours')}/day</strong></div>
+          <div style={{ marginBottom: '8px' }}>💰 <strong>₹{job.pay || job.salary}/{job.payUnit || 'day'}</strong></div>
+          <div style={{ marginBottom: '8px' }}>⏰ <strong>{job.type || 'Full-time'}</strong></div>
           <div>📍 <strong>{job.location}</strong></div>
         </div>
 
         {/* Full Text */}
         <div style={{ lineHeight: '1.6', color: '#444', fontSize: '15px', marginBottom: '32px' }}>
           <h4 style={{ color: '#333', marginBottom: '8px' }}>Experience & Role</h4>
-          {lang === 'hi' ? job.descriptionHi : job.description}
+          {lang === 'en' && job.descriptionEn ? job.descriptionEn : job.description}
         </div>
 
         <p style={{ color: '#999', fontSize: '11px', marginBottom: '32px' }}>Posted date: {job.datePosted}</p>
@@ -142,13 +169,6 @@ const JobDetail = () => {
           >
             💬 {t('whatsapp')}
           </a>
-
-          <button
-            onClick={handleListen}
-            style={{ width: '100%', padding: '16px', backgroundColor: 'transparent', border: '1px solid #7a1520', color: '#7a1520', borderRadius: '16px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer' }}
-          >
-            {isSpeaking ? (lang === 'hi' ? '⏹ रोको' : '⏹ Stop') : `🔊 ${t('listen')}`}
-          </button>
         </div>
 
       </div>
