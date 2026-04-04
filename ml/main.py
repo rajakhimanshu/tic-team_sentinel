@@ -148,3 +148,9 @@ def apply_to_job(data: ApplyInput):
 @app.get("/applications/{phone}", tags=["Atlas"])
 def get_user_applications(phone: str):
     return db_manager.get_applications_by_user(phone)
+
+if __name__ == "__main__":
+    import uvicorn
+    # Clean up any previously started processes
+    logger.info("📡 Starting ML Service on http://localhost:8000")
+    uvicorn.run(app, host="0.0.0.0", port=8000)
