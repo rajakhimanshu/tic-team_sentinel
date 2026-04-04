@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '../../context/UserContext';
-import { TRANSLATIONS } from '../../data/mockData';
+import { useLanguage } from '../../hooks/useLanguage';
 
 const DEV_BYPASS_PHONES = ['9999999999'];
 const DEV_OTP_CODE = '123456';
@@ -15,8 +15,7 @@ const OTPVerify = () => {
   const [error, setError] = useState('');
   const inputsRef = useRef([]);
   const navigate = useNavigate();
-  const lang = user?.language || 'hi';
-  const t = (key) => TRANSLATIONS[key][lang];
+  const { t, language: lang } = useLanguage();
 
   useEffect(() => {
     const countdown = setInterval(() => {
@@ -58,10 +57,14 @@ const OTPVerify = () => {
             await fetch(`${ML_URL}/user/profile`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ name: userData.name || '', phone: userData.phone, skills: userData.skills || [], area: userData.area || '', experience: '', language: userData.language || 'hi', lat: userData.lat || 23.2599, lng: userData.lng || 77.4126 })
+              body: JSON.stringify({ name: userData.name || '', phone: userData.phone, skills: userData.skills || [], area: userData.area || '', experience: '', language: userData.language || 'hi', lat: userData.lat || 23.2599, lng: userData.lng || 77.4126, role: 'user' })
             });
           } catch (e) { console.log('Profile save (non-critical):', e); }
-          navigate('/onboarding');
+          if (userData.role === 'employee') {
+            navigate('/employer/dashboard');
+          } else {
+            navigate('/onboarding');
+          }
         } else {
           setError('गलत OTP है।');
         }
@@ -86,10 +89,14 @@ const OTPVerify = () => {
           await fetch(`${ML_URL}/user/profile`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: userData.name || '', phone: userData.phone, skills: userData.skills || [], area: userData.area || '', experience: '', language: userData.language || 'hi', lat: userData.lat || 23.2599, lng: userData.lng || 77.4126 })
+            body: JSON.stringify({ name: userData.name || '', phone: userData.phone, skills: userData.skills || [], area: userData.area || '', experience: '', language: userData.language || 'hi', lat: userData.lat || 23.2599, lng: userData.lng || 77.4126, role: 'user' })
           });
         } catch (e) { console.log('Profile save (non-critical):', e); }
-        navigate('/onboarding');
+        if (userData.role === 'employee') {
+          navigate('/employer/dashboard');
+        } else {
+          navigate('/onboarding');
+        }
       } else {
         setError(data.error || 'गलत OTP है। दोबारा कोशिश करें।');
       }

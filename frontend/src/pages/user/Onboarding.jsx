@@ -1,24 +1,22 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '../../context/UserContext';
-import { TRANSLATIONS, SKILLS_CONFIG } from '../../data/mockData';
+import { SKILLS_CONFIG } from '../../data/mockData';
+import { useLanguage } from '../../hooks/useLanguage';
 
 const Onboarding = () => {
   const [step, setStep] = useState(1);
   const { user, login } = useUser();
   const navigate = useNavigate();
-  const [lang, setLang] = useState(user?.language || 'hi');
   const [locData, setLocData] = useState({ lat: null, lng: null, city: '' });
   const [selectedSkills, setSelectedSkills] = useState([]);
   
-  // Safe translation function with fallback to Hindi then Key
-  const t = (key) => {
-    if (!TRANSLATIONS[key]) return key;
-    return TRANSLATIONS[key][lang] || TRANSLATIONS[key]['hi'] || key;
-  };
+  const { t, changeLanguage, language: currentLang } = useLanguage();
+  const [lang, setLang] = useState(user?.language || currentLang || 'hi');
 
   const handleLangSelect = (selected) => {
     setLang(selected);
+    changeLanguage(selected);
     localStorage.setItem('lang', selected);
     setStep(2);
   };

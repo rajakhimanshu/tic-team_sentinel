@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import ReactMarkdown from 'react-markdown';
 import { useLanguage } from '../../hooks/useLanguage';
 import * as api from '../../utils/api';
 
@@ -105,25 +106,35 @@ const ResumeGenerator = ({ user }) => {
 
       {resumeText && !loading && (
         <div style={{ 
-          backgroundColor: '#FAFAFA', borderRadius: '10px', border: '1.5px solid #D4A0A0', 
-          marginTop: '24px', padding: '16px', textAlign: 'left', position: 'relative' 
+          backgroundColor: 'white', borderRadius: '16px', border: '1px solid #f0e8df', 
+          marginTop: '24px', padding: '20px', textAlign: 'left', position: 'relative',
+          fontFamily: '"DM Sans", sans-serif', fontSize: 14, lineHeight: 1.7, color: '#333'
         }}>
-          <pre style={{ 
-            whiteSpace: 'pre-wrap', fontSize: '13px', fontFamily: '"Courier New", Courier, monospace', color: '#333', lineHeight: '1.6', margin: 0, wordBreak: 'break-word'
-          }}>
+          <ReactMarkdown
+            components={{
+              h1: ({children}) => <h1 style={{color:'#7a1520', fontSize:20, marginBottom:8, borderBottom:'2px solid #7a1520', paddingBottom:8}}>{children}</h1>,
+              h2: ({children}) => <h2 style={{color:'#7a1520', fontSize:16, marginTop:20, marginBottom:8}}>{children}</h2>,
+              h3: ({children}) => <h3 style={{color:'#444', fontSize:14, marginTop:12}}>{children}</h3>,
+              p: ({children}) => <p style={{marginBottom:10, color:'#444'}}>{children}</p>,
+              li: ({children}) => <li style={{marginBottom:4, color:'#555'}}>{children}</li>,
+              ul: ({children}) => <ul style={{paddingLeft:20, marginBottom:12}}>{children}</ul>,
+              strong: ({children}) => <strong style={{color:'#222'}}>{children}</strong>,
+              hr: () => <hr style={{border:'none', borderTop:'1px solid #f0e8df', margin:'16px 0'}} />,
+            }}
+          >
             {resumeText}
-          </pre>
+          </ReactMarkdown>
           
           <div style={{ display: 'flex', gap: '10px', marginTop: '24px' }}>
             <button 
               onClick={() => { navigator.clipboard.writeText(resumeText); alert("Copied to clipboard!"); }}
-              style={{ flex: 1, padding: '14px', background: 'transparent', color: '#8B1A1A', border: '1px solid #8B1A1A', borderRadius: '10px', fontWeight: '600', fontSize: '14px' }}
+              style={{ flex: 1, padding: '14px', background: 'transparent', color: '#8B1A1A', border: '1px solid #8B1A1A', borderRadius: '10px', fontWeight: '600', fontSize: '14px', cursor: 'pointer' }}
             >
               📋 {t('copy') || 'Copy करो'}
             </button>
             <button 
               onClick={handleDownload}
-              style={{ flex: 1, padding: '14px', background: '#8B1A1A', color: 'white', border: 'none', borderRadius: '10px', fontWeight: '600', fontSize: '14px' }}
+              style={{ flex: 1, padding: '14px', background: '#8B1A1A', color: 'white', border: 'none', borderRadius: '10px', fontWeight: '600', fontSize: '14px', cursor: 'pointer' }}
             >
               ⬇ Download
             </button>

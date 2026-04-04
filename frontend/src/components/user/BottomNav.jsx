@@ -1,69 +1,57 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useUser } from '../../context/UserContext';
+import { useLanguage } from '../../hooks/useLanguage';
 
 const BottomNav = () => {
-  const { user } = useUser();
   const navigate = useNavigate();
   const location = useLocation();
-  const lang = user?.preferredLanguage || 'hi';
+  const { t } = useLanguage();
 
-  const navItems = [
-    { id: 'home', label: '🏠 होम', labelEn: '🏠 Home', path: '/home' },
-    { id: 'jobs', label: '💼 जॉब्स', labelEn: '💼 Jobs', path: '/jobs' },
-    { id: 'profile', label: '👤 प्रोफाइल', labelEn: '👤 Profile', path: '/profile' },
-    { id: 'applied', label: '📋 एप्लाइड', labelEn: '📋 Applied', path: '/applications' },
-    { id: 'learn', label: '📚 सीखें', labelEn: '📚 Learn', path: '/tutorials' }
+  const tabs = [
+    { path: '/home', icon: '🏠', label: 'होम' },
+    { path: '/jobs', icon: '💼', label: 'जॉब्स' },
+    { path: '/profile', icon: '👤', label: 'प्रोफाइल' },
+    { path: '/applications', icon: '📋', label: 'Applied' },
+    { path: '/schemes', icon: '🏛️', label: 'योजनाएं' },
   ];
 
   return (
-    <div className="bottom-nav" style={{ 
-      position: 'fixed', 
-      bottom: 0, 
-      left: 0, 
-      right: 0, 
-      height: '70px', 
-      backgroundColor: 'white', 
-      borderTop: '0.5px solid rgba(139,26,26,0.15)', 
-      display: 'flex', 
-      justifyContent: 'space-around', 
-      alignItems: 'center', 
+    <nav style={{
+      position: 'fixed', bottom: 0, left: '50%',
+      transform: 'translateX(-50%)',
+      width: '100%', maxWidth: 420,
+      height: 64, backgroundColor: 'white',
+      borderTop: '1px solid #f0e8df',
+      display: 'flex', alignItems: 'center',
       zIndex: 1000,
-      maxWidth: '480px',
-      margin: '0 auto'
+      boxShadow: '0 -4px 20px rgba(0,0,0,0.08)',
     }}>
-      {navItems.map(item => {
-        const isActive = location.pathname === item.path;
+      {tabs.map(tab => {
+        const active = location.pathname === tab.path;
         return (
-          <button 
-            key={item.id} 
-            onClick={() => navigate(item.path)}
-            style={{ 
-              background: 'none', 
-              border: 'none', 
-              display: 'flex', 
-              flexDirection: 'column', 
-              alignItems: 'center', 
-              gap: '2px', 
-              cursor: 'pointer',
-              color: isActive ? '#8B1A1A' : '#AAAAAA',
-              fontWeight: isActive ? 'bold' : 'normal',
-              fontSize: '11px',
-              transition: 'color 0.15s ease'
-            }}
-          >
-            <span style={{ fontSize: '20px' }}>{item.label.split(' ')[0]}</span>
-            <span>{lang === 'hi' ? item.label.split(' ')[1] : item.labelEn.split(' ')[1]}</span>
+          <button key={tab.path}
+            onClick={() => navigate(tab.path)}
+            style={{
+              flex: 1, display: 'flex', flexDirection: 'column',
+              alignItems: 'center', justifyContent: 'center',
+              background: 'none', border: 'none', cursor: 'pointer',
+              gap: 2,
+            }}>
+            <span style={{ fontSize: active ? 22 : 20 }}>{tab.icon}</span>
+            <span style={{
+              fontSize: 10, fontWeight: active ? 700 : 400,
+              color: active ? '#7a1520' : '#999',
+            }}>{tab.label}</span>
+            {active && (
+              <div style={{
+                width: 4, height: 4, borderRadius: '50%',
+                backgroundColor: '#7a1520', marginTop: 2,
+              }} />
+            )}
           </button>
         );
       })}
-
-      <style>{`
-        @media (min-width: 768px) {
-          .bottom-nav { display: none !important; }
-        }
-      `}</style>
-    </div>
+    </nav>
   );
 };
 

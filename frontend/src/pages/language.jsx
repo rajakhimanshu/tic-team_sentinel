@@ -12,6 +12,7 @@ const LANGUAGES = [
   { id: 'hi', native: 'हिन्दी', english: 'Hindi', num: '🇮🇳' },
   { id: 'mr', native: 'मराठी', english: 'Marathi', num: '🇮🇳' },
   { id: 'te', native: 'తెలుగు', english: 'Telugu', num: '🇮🇳' },
+  { id: 'gu', native: 'ગુજરાતી', english: 'Gujarati', num: '🇮🇳' },
 ]
 
 const LanguageCard = ({ lang, isSelected, onSelect, index }) => {

@@ -53,32 +53,20 @@ const TopNavbar = () => {
         {/* Left: Logo & Hamburger for Mobile */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <button 
-            className="hamburger"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            style={{ display: 'none', background: 'none', border: 'none', fontSize: '24px', cursor: 'pointer', color: '#7a1520' }}
+            style={{ background: 'none', border: 'none', fontSize: '24px', cursor: 'pointer', color: '#7a1520', padding: 0 }}
           >
             ☰
           </button>
           <div 
             onClick={() => navigate('/home')}
-            style={{ fontSize: '20px', fontWeight: 'bold', color: '#7a1520', cursor: 'pointer', fontFamily: '"Playfair Display", serif' }}
+            style={{ fontSize: '18px', fontWeight: 'bold', color: '#7a1520', cursor: 'pointer', fontFamily: '"Playfair Display", serif', whiteSpace: 'nowrap' }}
           >
             रोज़गार साथी
           </div>
         </div>
 
-        {/* Center: Desktop Nav */}
-        <div className="desktop-links" style={{ display: 'flex', gap: '20px' }}>
-          {menuItems.slice(0, 4).map(item => (
-            <Link 
-              key={item.path} 
-              to={item.path}
-              style={{ textDecoration: 'none', color: location.pathname === item.path ? '#7a1520' : '#666', fontSize: '14px', fontWeight: 'bold' }}
-            >
-              {item.label}
-            </Link>
-          ))}
-        </div>
+
 
         {/* Right: Actions */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
@@ -96,9 +84,7 @@ const TopNavbar = () => {
             🆘
           </button>
           
-          <div className="desktop-lang">
-            <LanguageToggle />
-          </div>
+          <LanguageToggle />
 
           {/* User Profile Trigger */}
           <div style={{ position: 'relative' }}>
@@ -106,7 +92,7 @@ const TopNavbar = () => {
               onClick={() => setIsProfileOpen(!isProfileOpen)}
               style={{ width: '32px', height: '32px', borderRadius: '50%', backgroundColor: '#7a1520', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: 'bold', cursor: 'pointer', border: '2px solid #fceee5' }}
             >
-              {user?.name?.[0].toUpperCase() || "U"}
+              {user?.name?.[0]?.toUpperCase() || 'U'}
             </div>
 
             {isProfileOpen && (
@@ -168,11 +154,6 @@ const TopNavbar = () => {
 
       <style>{`
         @keyframes slide-in { from { transform: translateX(-100%); } to { transform: translateX(0); } }
-        @media (max-width: 768px) {
-          .hamburger { display: block !important; }
-          .desktop-links { display: none !important; }
-          .desktop-lang { display: none !important; }
-        }
       `}</style>
     </>
   );

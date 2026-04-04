@@ -1,25 +1,29 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '../../context/UserContext';
-import { TRANSLATIONS } from '../../data/mockData';
+import { useLanguage } from '../../hooks/useLanguage';
 import * as api from '../../utils/api';
 
 const ApplicationTracker = () => {
   const { user } = useUser();
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
-  const lang = user?.language || 'hi';
-  const t = (key) => TRANSLATIONS[key][lang];
 
   useEffect(() => {
     const fetchApps = async () => {
-      if (!user?.phone) return;
+      if (!user?.phone) {
+        setLoading(false); // Bug fix: must set loading=false even when no phone
+        return;
+      }
       try {
         const data = await api.getUserApplications(user.phone);
-        setApplications(data);
+        // Bug fix: guard against non-array responses (e.g. {error: "..."})
+        setApplications(Array.isArray(data) ? data : []);
       } catch (err) {
         console.error("App fetch failed", err);
+        setApplications([]);
       } finally {
         setLoading(false);
       }
@@ -29,11 +33,21 @@ const ApplicationTracker = () => {
 
   const getStatusColor = (status) => {
     switch(status) {
-      case 'Applied': return '#54a0ff'; 
-      case 'Shortlisted': return '#ff9f43';
-      case 'Hired': return '#1dd1a1';
+      case 'Applied':      return '#54a0ff';
+      case 'Shortlisted':  return '#ff9f43';
+      case 'Hired':        return '#1dd1a1';
       case 'Not Selected': return '#ff6b6b';
-      default: return '#8395a7';
+      default:             return '#8395a7';
+    }
+  };
+
+  const getStatusLabel = (status) => {
+    switch(status) {
+      case 'Applied':      return t('applied');
+      case 'Shortlisted':  return t('shortlisted');
+      case 'Hired':        return t('hired');
+      case 'Not Selected': return t('notSelected');
+      default:             return t('applied');
     }
   };
 
@@ -57,13 +71,13 @@ const ApplicationTracker = () => {
           ))
         ) : applications.length > 0 ? (
           applications.map((app, idx) => (
-            <div key={idx} style={{ backgroundColor: 'white', borderRadius: '20px', padding: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 10px 30px rgba(0,0,0,0.05)', border: '1px solid #eee' }}>
+            <div key={app._id || idx} style={{ backgroundColor: 'white', borderRadius: '20px', padding: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 10px 30px rgba(0,0,0,0.05)', border: '1px solid #eee' }}>
               <div>
-                <h4 style={{ margin: '0 0 4px 0', fontSize: '16px', color: '#7a1520' }}>{app.jobTitle}</h4>
-                <p style={{ margin: '0 0 8px 0', fontSize: '12px', color: '#666' }}>{app.company}</p>
+                <h4 style={{ margin: '0 0 4px 0', fontSize: '16px', color: '#7a1520' }}>{app.jobTitle || t('home')}</h4>
+                <p style={{ margin: '0 0 8px 0', fontSize: '12px', color: '#666' }}>{app.company || app.companyName || ''}</p>
                 <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                  <span style={{ fontSize: '10px', color: '#999' }}>📅 {app.appliedDate}</span>
-                  <span style={{ fontSize: '10px', color: '#28a745', fontWeight: 'bold' }}>via {app.method}</span>
+                  <span style={{ fontSize: '10px', color: '#999' }}>📅 {app.appliedDate || app.createdAt?.split('T')[0] || t('recently')}</span>
+                  {app.method && <span style={{ fontSize: '10px', color: '#28a745', fontWeight: 'bold' }}>{t('via')} {app.method}</span>}
                 </div>
               </div>
               <div style={{
@@ -75,7 +89,7 @@ const ApplicationTracker = () => {
                 fontWeight: 'bold',
                 border: `1px solid ${getStatusColor(app.status)}`
               }}>
-                {app.status}
+                {getStatusLabel(app.status)}
               </div>
             </div>
           ))
@@ -84,10 +98,10 @@ const ApplicationTracker = () => {
             <div style={{ fontSize: '64px' }}>📁</div>
             <h3 style={{ color: '#7a1520', margin: '24px 0' }}>{t('noApps')}</h3>
             <button
-               onClick={() => navigate('/home')}
+               onClick={() => navigate('/jobs')}
                style={{ padding: '16px 32px', backgroundColor: '#7a1520', color: 'white', border: 'none', borderRadius: '16px', fontWeight: 'bold', cursor: 'pointer' }}
             >
-              {t('findJobs') || 'Naukri Dhundo'}
+              {t('findNewJobs')}
             </button>
           </div>
         )}

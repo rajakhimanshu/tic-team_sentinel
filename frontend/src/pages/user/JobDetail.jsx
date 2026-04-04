@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useUser } from '../../context/UserContext';
-import { TRANSLATIONS } from '../../data/mockData';
+import { useLanguage } from '../../hooks/useLanguage';
 import * as api from '../../utils/api';
 import TrustBar from '../../components/user/TrustBar';
 import SkillBadge from '../../components/user/SkillBadge';
@@ -10,16 +10,14 @@ const JobDetail = () => {
   const { id } = useParams();
   const { user, applyToJob } = useUser();
   const navigate = useNavigate();
+  const { t, language: lang } = useLanguage();
   const [speaking, setSpeaking] = useState(false);
-  const lang = user?.language || 'hi';
+  const [job, setJob] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   React.useEffect(() => {
     return () => window.speechSynthesis.cancel();
   }, []);
-  const t = (key) => TRANSLATIONS[key][lang];
-
-  const [job, setJob] = useState(null);
-  const [loading, setLoading] = useState(true);
 
   React.useEffect(() => {
     const fetchJob = async () => {
@@ -121,13 +119,13 @@ const JobDetail = () => {
               fontSize: '13px', fontWeight: 'bold', cursor: 'pointer',
               whiteSpace: 'nowrap'
             }}>
-            {speaking ? '⏹ STOP' : '🔊 LISTEN'}
+            {speaking ? `⏹ ${t('stopSpeech')}` : `🔊 ${t('listenSpeech')}`}
           </button>
         </div>
 
         <TrustBar score={job.trustScore} />
         <div style={{ fontSize: '12px', color: '#666', marginTop: '4px', fontWeight: 'bold' }}>
-          {job.trustScore >= 80 ? 'Highly Trusted' : job.trustScore >= 60 ? 'Trusted' : 'Moderate'}
+          {job.trustScore >= 80 ? t('highlyTrusted') : job.trustScore >= 60 ? t('trusted') : t('moderate')}
         </div>
 
         {/* Tags */}
@@ -144,11 +142,11 @@ const JobDetail = () => {
 
         {/* Full Text */}
         <div style={{ lineHeight: '1.6', color: '#444', fontSize: '15px', marginBottom: '32px' }}>
-          <h4 style={{ color: '#333', marginBottom: '8px' }}>Experience & Role</h4>
+          <h4 style={{ color: '#333', marginBottom: '8px' }}>{t('experienceRole')}</h4>
           {lang === 'en' && job.descriptionEn ? job.descriptionEn : job.description}
         </div>
 
-        <p style={{ color: '#999', fontSize: '11px', marginBottom: '32px' }}>Posted date: {job.datePosted}</p>
+        <p style={{ color: '#999', fontSize: '11px', marginBottom: '32px' }}>{t('postedDate')} {job.datePosted}</p>
 
         {/* Action Buttons */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -161,7 +159,7 @@ const JobDetail = () => {
           </a>
 
           <a
-            href={`https://wa.me/91${job.phone}?text=Namaste, I am applying for ${job.title} job.`}
+            href={`https://wa.me/91${job.phone}?text=${t('waMessage').replace('{jobTitle}', job.title)}`}
             onClick={() => handleApply('whatsapp')}
             target="_blank"
             rel="noopener noreferrer"

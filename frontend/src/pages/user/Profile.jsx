@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useUser } from '../../context/UserContext';
-import { TRANSLATIONS } from '../../data/mockData';
+import { useLanguage } from '../../hooks/useLanguage';
 import SkillBadge from '../../components/user/SkillBadge';
 import ResumeGenerator from '../../components/user/ResumeGenerator';
 
@@ -12,8 +12,7 @@ const Profile = () => {
   const [editedSkills, setEditedSkills] = useState(user?.skills?.join(', ') || "");
   const [showResume, setShowResume] = useState(false);
   
-  const lang = user?.language || 'hi';
-  const t = (key) => TRANSLATIONS[key][lang];
+  const { t, language: lang } = useLanguage();
 
   const getLevel = () => {
     const skillsCount = user?.skills?.length || 0;
@@ -35,7 +34,7 @@ const Profile = () => {
       name: editedName,
       skills: user?.skills || [],
       area: user?.area || user?.city || 'Bhopal, MP',
-      language: user?.language || 'hindi',
+      language: user?.language || 'hi',
       lat: user?.lat || 23.25,
       lng: user?.lng || 77.41,
       phone: user?.phone || '9999999999'
@@ -64,7 +63,7 @@ const Profile = () => {
       ...user, 
       skills: newSkillsArray,
       area: user?.area || user?.city || 'Bhopal, MP',
-      language: user?.language || 'hindi',
+      language: user?.language || 'hi',
       lat: user?.lat || 23.25,
       lng: user?.lng || 77.41,
       phone: user?.phone || '9999999999',

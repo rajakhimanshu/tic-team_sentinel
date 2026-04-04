@@ -1,20 +1,20 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '../../context/UserContext';
-import { TRANSLATIONS, MOCK_SCHEMES } from '../../data/mockData';
+import { MOCK_SCHEMES } from '../../data/mockData';
+import { useLanguage } from '../../hooks/useLanguage';
 import SkillBadge from '../../components/user/SkillBadge';
 
 const Schemes = () => {
   const { user } = useUser();
   const navigate = useNavigate();
   const [expandedId, setExpandedId] = useState(null);
-  const lang = user?.language || 'hi';
-  const t = (key) => TRANSLATIONS[key][lang];
+  const { t, language: lang } = useLanguage();
 
   // Logic: Filter by user's skills
   // TODO: GET /api/schemes?skills=... from backend
   const userSkills = user?.skills?.map(s => s.toLowerCase()) || [];
-  const matchedSchemes = MOCK_SCHEMES.filter(s => s.eligibleSkills.some(skill => userSkills.includes(skill)));
+  const matchedSchemes = MOCK_SCHEMES.filter(s => s.eligibleSkills.some(skill => userSkills.includes(skill.toLowerCase())));
   
   const displaySchemes = matchedSchemes.length > 0 ? matchedSchemes : MOCK_SCHEMES;
 

@@ -1,11 +1,11 @@
 import React, { useState } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { pageVariants, cardContainerVariants } from '../../animations/variants'
-import { useLanguage } from '../../hooks/useLanguage.js'
-import '../../styles/auth.scss'
-import authBg from '../../assets/auth.png'
-import logo from '../../assets/logo.png'
+import { pageVariants, cardContainerVariants } from '../animations/variants'
+import { useLanguage } from '../hooks/useLanguage.js'
+import '../styles/auth.scss'
+import authBg from '../assets/auth.png'
+import logo from '../assets/logo.png'
 
 const Signup = () => {
     const location = useLocation()
@@ -227,9 +227,14 @@ const Signup = () => {
                             )}
                         </AnimatePresence>
 
-                        <button type="submit" className="submit-btn full-width">
+                        <motion.button 
+                            type="submit" 
+                            className="submit-btn full-width"
+                            whileHover={{ scale: 1.02 }}
+                            whileTap={{ scale: 0.98 }}
+                        >
                             {t('continue')}
-                        </button>
+                        </motion.button>
                     </motion.form>
 
                     <div className="links">
