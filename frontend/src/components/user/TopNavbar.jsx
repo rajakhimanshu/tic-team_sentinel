@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useUser } from '../../context/UserContext';
+import { useLanguage } from '../../hooks/useLanguage';
 import LanguageToggle from './LanguageToggle';
 import HelplineModal from './HelplineModal';
 import { NotificationBell } from './NotificationManager';
@@ -8,6 +9,7 @@ import { MOCK_NOTIFICATIONS } from '../../data/mockData';
 
 const TopNavbar = () => {
   const { user, logout } = useUser();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const [isHelplineOpen, setIsHelplineOpen] = useState(false);
@@ -29,11 +31,11 @@ const TopNavbar = () => {
   };
 
   const menuItems = [
-    { label: lang === 'hi' ? 'नौकरियाँ' : 'Jobs', path: '/home' },
-    { label: lang === 'hi' ? 'मेरी Applications' : 'Applications', path: '/applications' },
-    { label: lang === 'hi' ? 'सरकारी योजनाएं' : 'Schemes', path: '/schemes' },
-    { label: lang === 'hi' ? 'सीखो और बढ़ो' : 'Tutorials', path: '/tutorials' },
-    { label: lang === 'hi' ? 'मेरा प्रोफाइल' : 'Profile', path: '/profile' },
+    { label: t('home'), path: '/home' },
+    { label: t('myApps'), path: '/applications' },
+    { label: t('schemesTitle'), path: '/schemes' },
+    { label: t('learnGrow'), path: '/tutorials' },
+    { label: t('profile'), path: '/profile' },
   ];
 
   const unreadCount = notifications.filter(n => n.unread).length;

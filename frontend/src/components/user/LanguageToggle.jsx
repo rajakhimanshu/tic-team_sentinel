@@ -1,22 +1,16 @@
 import React from 'react';
-import { useUser } from '../../context/UserContext';
+import { useLanguage } from '../../hooks/useLanguage';
 
 const LanguageToggle = () => {
-  const { user, setUser } = useUser();
-  const lang = user?.language || 'hi';
-
-  const setLang = (newLang) => {
-    localStorage.setItem('rozgar_lang', newLang);
-    setUser(prev => ({ ...prev, language: newLang }));
-  };
+  const { language, changeLanguage } = useLanguage();
 
   return (
     <div style={{ display: 'flex', backgroundColor: '#f0f0f0', borderRadius: '20px', padding: '4px' }}>
       <button
-        onClick={() => setLang('hi')}
+        onClick={() => changeLanguage('hi')}
         style={{
-          background: lang === 'hi' ? '#8B1A1A' : 'transparent',
-          color: lang === 'hi' ? 'white' : '#666',
+          background: language === 'hi' ? '#7a1520' : 'transparent',
+          color: language === 'hi' ? 'white' : '#666',
           border: 'none',
           padding: '6px 16px',
           borderRadius: '16px',
@@ -29,10 +23,10 @@ const LanguageToggle = () => {
         हिंदी
       </button>
       <button
-        onClick={() => setLang('en')}
+        onClick={() => changeLanguage('en')}
         style={{
-          background: lang === 'en' ? '#8B1A1A' : 'transparent',
-          color: lang === 'en' ? 'white' : '#666',
+          background: language === 'en' ? '#7a1520' : 'transparent',
+          color: language === 'en' ? 'white' : '#666',
           border: 'none',
           padding: '6px 16px',
           borderRadius: '16px',

@@ -1,3 +1,6 @@
+/**
+ * Smooth page transition animations
+ */
 export const pageVariants = {
   initial: { opacity: 0, y: 20, filter: 'blur(12px)', scale: 0.98 },
   animate: {
@@ -21,6 +24,9 @@ export const pageVariants = {
   },
 }
 
+/**
+ * Staggered children animations
+ */
 export const cardContainerVariants = {
   initial: {},
   animate: { 
@@ -32,6 +38,9 @@ export const cardContainerVariants = {
   },
 }
 
+/**
+ * Individual card animations
+ */
 export const cardVariants = {
   initial: { opacity: 0, y: 12, scale: 0.95 },
   animate: {
