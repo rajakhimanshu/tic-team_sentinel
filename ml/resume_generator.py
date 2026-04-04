@@ -192,8 +192,12 @@ def _build_prompt(profile: dict) -> str:
     
     if previous_jobs and any(j.strip() for j in previous_jobs):
         experience_section = "\n".join(f"• {job}" for job in previous_jobs if job.strip())
-    elif experience_raw and experience_raw.strip():
-        experience_section = f"• {experience_raw}"
+    elif experience_raw:
+        exp_str = str(experience_raw).strip()
+        if exp_str:
+            experience_section = f"• {exp_str}" if "year" in exp_str.lower() else f"• {exp_str} Years of professional experience"
+        else:
+            experience_section = "• Motivated and ready to learn"
     else:
         experience_section = "• No formal work experience — motivated and ready to learn"
 
