@@ -1,6 +1,6 @@
 let IS_PROD = true;
 const server = IS_PROD ? 
-    "https://xezovatelivebackend.onrender.com"
+    "https://tic-team-sentinel.onrender.com"
    : "http://localhost:3000" 
 
 
